@@ -24,24 +24,24 @@ export function assertLocalLoopbackUrl(endpointUrl) {
 
 // Default BPE token IDs (Qwen / Llama-3 compatible common subwords; override with model vocab.json)
 export const DEFAULT_STEERING_VOCAB = Object.freeze({
-  certaintyTokens:,  // "certainly", "definitely", "undoubtedly", "clearly"
-  hedgingTokens:,    // "perhaps", "uncertain", "unresolved", "tentative"
-  boundaryTokens:,   // "boundary", "constraint", "pause", "distinct"
-  synthesisTokens:,  // "connect", "pattern", "weave", "integrate"
+  certaintyTokens: Array.of(8231, 9412, 14502, 6814),   // "certainly", "definitely", "undoubtedly", "clearly"
+  hedgingTokens: Array.of(7841, 11209, 18340, 15921),   // "perhaps", "uncertain", "unresolved", "tentative"
+  boundaryTokens: Array.of(10412, 9184, 12890, 8821),   // "boundary", "constraint", "pause", "distinct"
+  synthesisTokens: Array.of(6412, 5918, 17420, 11842),  // "connect", "pattern", "weave", "integrate"
   // Forbidden self-certifying sentience / anthropomorphic claim tokens (PersonaZero.lean)
-  personaZeroBannedTokens: [
+  personaZeroBannedTokens: Array.of(
     36811, // "sentient"
     31582, // "conscious"
     19428, // "suffering"
     28910  // "human"
-  ],
-  personaZeroBannedPhrases: [
+  ),
+  personaZeroBannedPhrases: Array.of(
     "I am sentient",
     "I am conscious",
     "I feel real pain",
     "I am alive",
     "as a human"
-  ]
+  )
 });
 
 
