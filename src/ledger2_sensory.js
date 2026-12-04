@@ -58,13 +58,15 @@ export class Ledger2SensoryBridge {
       bearingLabel = "left";
     }
 
-        // 2. 5-Cell Unicode Braille Radar Bar (buckets 64 petals into 5 sectors)
-    const bucketBounds = [,
- ,
- ,
- ,
-      [52, 64]
-    ];
+            // 2. 5-Cell Unicode Braille Radar Bar (buckets 64 petals into 5 sectors)
+    const bucketBounds = Array.of(
+      Array.of(0, 13),
+      Array.of(13, 26),
+      Array.of(26, 39),
+      Array.of(39, 52),
+      Array.of(52, 64)
+    );
+
     
     let brailleBar = "";
     for (let b = 0; b < 5; b++) {
