@@ -191,12 +191,13 @@ export class Ledger1Substrate {
     const s = this.sheafStalks;
     const grad = new Int32Array(this.numNodes * this.stalkDim);
     let energyAcc = 0n;
-
+   
     // Standard identity restriction edges: (0->1), (1->2), (2->3)
     const idEdges = [,
  ,
       [2, 3]
     ];
+
 
     for (let e = 0; e < idEdges.length; e++) {
       const [u, v] = idEdges[e];
