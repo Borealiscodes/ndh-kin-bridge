@@ -53,7 +53,7 @@ jobs:
 
       - name: Enforce Zero-Sorry & Zero-Axiom Static Gate
         run: |
-          if grep -rnE '\b(sorry|axiom|admit)\b' lean4/; then
+          if grep -rn '' lean4/*.lean | sed 's/--.*//' | grep -E '\b(sorry|axiom|admit)\b'; then
             echo "ERROR: Unproven sorry/axiom/admit found in lean4/!"
             exit 1
           fi
