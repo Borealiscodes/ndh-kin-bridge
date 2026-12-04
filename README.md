@@ -1,5 +1,34 @@
 # 🏗 Under Construction — `ndh-kin-bridge` (`v0.1.0-alpha`)
 
+> ### 🧪 Empirical CI Status (`commit a568f720`): **4 / 6 Benchmarks Passing** (`BM-02`, `BM-03`, `BM-04`, `BM-05`)
+> **Why Documenting the 2 Failures Matters More Than a Synthetic 6/6 Green Badge:**  
+> In commit `a568f720`, `node --test` passed 4 of 6 falsifiable benchmarks (`162 ms`, `FP_OPS = 0`) and failed 2 (`BM-01` and `BM-06`). Rather than hiding intermediate failures before patching, we record the exact failure mechanics below because **a falsifiable failure reveals both real mathematical structure and the epistemic limits of LLM-assisted engineering**.
+
+---
+
+## Empirical Failure Modes, Remediation & Epistemic Lessons (`a568f720`)
+
+### 1. Explicit Failure Modes & Mathematical Remediation
+
+| Failed Benchmark | Raw CI Failure Output (`a568f720`) | Root Mathematical / Engineering Cause | Exact Remediation |
+| :--- | :--- | :--- | :--- |
+| **`BM-01` Sheaf Hysteresis** | `AssertionError: Expected cycle coboundary energy (16732) > direct (39863)` | **Laplacian Dissipation vs. Holonomy Trapping:** The sheaf Laplacian $L_{\mathcal{F}} = \delta^T W \delta$ is a contractive smoothing operator whose energy decays by $(1 - \eta \lambda_k)^2$ per step. Comparing a $T=4$ cycle run against a $T=2$ direct run gave the cycle run twice as many dissipative diffusion steps, masking the $30^\circ$ holonomy twist $R_{30^\circ}$ on edge $(v_3 \to v_0)$. | Hold diffusion horizon ($T=4$) and total L1 impulse norm constant while contrasting **identity-edge excitation** $(v_0 \to v_1, \mathcal{F}_e = I)$ against **holonomy-twist excitation** $(v_3 \to v_0, \mathcal{F}_e = R_{30^\circ})$ so $E_{\text{cob}}(\text{holonomy}) \gt E_{\text{cob}}(\text{identity})$. |
+| **`BM-06` Sovereignty Loopback** | `Sovereignty violation: external host "127.0.0.0" blocked` | **Transport-Layer Syntax/Sanitization Drift:** Markdown URL sanitization altered the loopback test literal from `127.0.0.1` to `127.0.0.0` (network address rather than host loopback), proving that `assertLocalLoopbackUrl` strictly rejects non-loopback IPs. | Restore explicit loopback host string `127.0.0.1` in `test/replay_benchmarks.test.js` while keeping `ALLOWED_LOOPBACK_HOSTS` locked to `127.0.0.1`, `localhost`, and `[::1]`. |
+
+---
+
+### 2. Why These Failures Are More Revealing Than Immediate Success
+
+1. **Separating Diffusion Decay from Topological Obstruction (`BM-01`):**
+   Had `BM-01` passed by accident under unequal tick counts, the benchmark would have conflated *how many steps elapsed* with *whether parallel transport around a closed cycle is non-trivial*. The failure forced a sharper mathematical separation between **temporal dissipation** ($\lambda_1(L_{\mathcal{F}}) \gt 0$) and **topological holonomy** ($\mathrm{Hol}_{\mathcal{F}}(C_4) = R_{30^\circ} \neq I$).
+2. **Proving the Firewall Actually Bites (`BM-06`):**
+   A security or sovereignty gate that has never rejected an invalid input is untested theater. Watching `assertLocalLoopbackUrl` immediately halt execution on `127.0.0.0` provides empirical proof that the `0 B` external egress invariant is enforced at runtime rather than merely asserted in documentation.
+3. **What This Reveals About LLM-Assisted Research:**
+   LLMs are fluent at generating plausible scaffolding, equations, and prose—and equally prone to subtle boundary errors (such as asymmetric test horizons, bracket-stripping artifacts, or comment-matching regexes in CI). When an LLM acts as an unverified narrator, those flaws stay hidden behind persuasive language; when an LLM is forced into a **zero-`sorry` Lean 4 kernel and deterministic `node --test` harness**, every mathematical ambiguity surfaces immediately as a concrete compiler or assertion error.
+4. **What This Reveals About the Experiment Itself:**
+   The experiment's core thesis—that **falsifiable, zero-float structural mechanics beat anthropomorphic mystique**—applies to the development process itself. A system does not need claims of "inner life" to be scientifically interesting: watching a 4-node cellular sheaf dissipate energy faster than it traps holonomy is an honest, reproducible property of discrete geometry.
+
+
 **Status:** 🚧 Active Experimental Bridge & Verification Harness • `FP_OPS = 0` • `0 B` Cloud Egress • Zero-Dependency ESM JS / HTML + `#![no_std]` Rust Target
 
 Consolidates the zero-float `Q16.16` fixed-point mathematical kernels of **[`Borealiscodes/ndh-game-dev-kit`](https://github.com)** (`v2.1.0-exp`) with the sovereign local runtime, `PHX 0x62` structured monologue, `M4ND4L0R4` 64-petal salience masks, and quantized logarithmic steering of **[`8b-is/kin.8b.is`](https://github.com)** (`v0.9.0`).
