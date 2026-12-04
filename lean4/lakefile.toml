@@ -1,0 +1,11 @@
+name = "ndh-kin-bridge-proofs"
+version = "0.1.0"
+defaultTargets = ["LedgerBridgeMathlib"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com"
+rev = "v4.14.0"
+
+[[lean_lib]]
+name = "LedgerBridgeMathlib"
