@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ndh-kin-bridge · Zero-Float Dual-Ledger Workbench</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--cyan);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      padding: 3px 8px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--panel);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .badge strong { color: var(--green); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+    }
+    canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #080d19;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--cyan); color: var(--cyan); }
+    button.active { border-color: var(--green); color: var(--green); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .metric-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 4px;
+    }
+    .metric-label { color: var(--muted); font-size: 11px; }
+    .metric-val { font-size: 14px; font-weight: bold; margin-top: 2px; }
+    .braille { font-size: 18px; letter-spacing: 3px; color: var(--cyan); }
+    pre {
+      background: #080d19;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin: 8px 0 0 0;
+      max-height: 210px;
+    }
+    .aria-bar {
+      margin-top: 10px;
+      padding: 8px;
+      background: #080d19;
+      border-left: 3px solid var(--cyan);
+      font-size: 12px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    input[type="text"] {
+      flex: 1;
+      background: #080d19;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .receipt {
+      font-size: 11px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏗 ndh-kin-bridge · Zero-Float Dual-Ledger Workbench</h1>
+    <div class="badges">
+      <span class="badge">Arithmetic: <strong>Q16.16 (FP_OPS = 0)</strong></span>
+      <span class="badge">Cloud Egress: <strong>0 B (Loopback Only)</strong></span>
+      <span class="badge">Guard: <strong>PersonaZero.lean</strong></span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- LEFT COLUMN: LEDGER 1 VISUALIZER & SENSORY BRIDGE -->
+    <div>
+      <div class="card">
+        <h2>Ledger 1 → 2 · M4ND4L0R4 Dial · Verlet Ribbon · 8×8 Essence</h2>
+        <canvas id="hudCanvas" width="680" height="260" aria-label="M4ND4L0R4 64-petal dial, 14-bead Verlet ribbon, and 8x8 Essence matrix"></canvas>
+
+        <div class="controls">
+          <button id="btnToggleRun" class="active">⏸ Pause 60Hz Tick</button>
+          <button id="btnPulseSheaf">🌀 Sheaf Cycle Impulse</button>
+          <button id="btnOpA">⚡ Drive Op A (Impulse)</button>
+          <button id="btnOpB">🛡 Drive Op B (Boundary)</button>
+          <button id="btnAudio">🔇 Enable Audio (≤ 850 Hz)</button>
+          <button id="btnMem8">💾 Commit MEM8 Seal</button>
+          <button id="btnReset">↺ Reset</button>
+        </div>
+
+        <div class="aria-bar" id="ariaStatus" role="status" aria-live="polite">
+          Initializing Ledger 1 Q16.16 substrate...
+        </div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">08 Braille Radar & Bearing</div>
+            <div class="metric-val"><span id="valBraille" class="braille">⠀⠀⠀⠀⠀</span> <span id="valBearing">(0)</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Sheaf Coboundary E_cob / Lie χ(A,B)</div>
+            <div class="metric-val"><span id="valCob">0</span> / <span id="valConflict">0</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Epistemic Score J_IG / Metabolic Fuel</div>
+            <div class="metric-val"><span id="valJig">0.000</span> / <span id="valFuel">1.000</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">07 Safe Tone / Luma / Haptic</div>
+            <div class="metric-val"><span id="valSensory">110 Hz · 0.18 · 0.00</span></div>
+          </div>
+        </div>
+
+        <div class="receipt">
+          <strong>Ledger 1 SHA-256 Receipt:</strong> <span id="valReceipt">computing...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>PHX 0x62 Inner Monologue Drawer & MEM8 Journal</h2>
+        <pre id="phxDrawer">{}</pre>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: LOGARITHMIC LOGIT STEERING & LOCAL LOOPBACK LLM -->
+    <div>
+      <div class="card">
+        <h2>Logarithmic Logit Steering Compiler (Read-Only Projection)</h2>
+        <div class="input-row">
+          <input type="text" id="llmEndpoint" value="http://127.0.0" aria-label="Local Loopback LLM URL" />
+        </div>
+        <div class="input-row">
+          <input type="text" id="llmModel" value="qwen2.5:7b-instruct-q4_K_M" aria-label="Quantized Local Model Name" />
+        </div>
+        <pre id="steeringPreview">{}</pre>
+      </div>
+
+      <div class="card">
+        <h2>Local Quantized Companion Console (No Write-Back to Ledger 1)</h2>
+        <div class="input-row">
+          <input type="text" id="userInput" placeholder="Send stimulus + query to local 8B model..." />
+          <button id="btnSend">Send</button>
+        </div>
+        <pre id="chatLog">Ready. Inject sheaf/commutator perturbations on the left to observe live logit_bias & temperature updates before querying local weights.</pre>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { Ledger1Substrate, Q16_ONE } from "./src/ledger1_substrate.js";
+    import { SaliencePhxRouter } from "./src/salience_phx.js";
+    import { Ledger2SensoryBridge } from "./src/ledger2_sensory.js";
+    import { LogarithmicLogitSteerer } from "./src/logit_steerer.js";
+
+    const ledger1 = new Ledger1Substrate();
+    const router = new SaliencePhxRouter();
+    const sensory = new Ledger2SensoryBridge();
+    const steerer = new LogarithmicLogitSteerer();
+
+    const canvas = document.getElementById("hudCanvas");
+    const ariaStatus = document.getElementById("ariaStatus");
+    const valBraille = document.getElementById("valBraille");
+    const valBearing = document.getElementById("valBearing");
+    const valCob = document.getElementById("valCob");
+    const valConflict = document.getElementById("valConflict");
+    const valJig = document.getElementById("valJig");
+    const valFuel = document.getElementById("valFuel");
+    const valSensory = document.getElementById("valSensory");
+    const valReceipt = document.getElementById("valReceipt");
+    const phxDrawer = document.getElementById("phxDrawer");
+    const steeringPreview = document.getElementById("steeringPreview");
+    const chatLog = document.getElementById("chatLog");
+
+    let running = true;
+    let pendingStimulus = null;
+    let sheafCycleNode = 0;
+    let latestSalience = null;
+
+    async function tickLoop() {
+      if (running) {
+        const stim = pendingStimulus || {};
+        pendingStimulus = null;
+
+        const snap = ledger1.step(stim);
+        const receipt = (snap.tick % 10 === 0 || Object.keys(stim).length > 0)
+          ? await ledger1.computeReceipt()
+          : ledger1.lastReceipt;
+
+        const sal = router.evaluate(snap, receipt);
+        latestSalience = sal;
+        const tel = sensory.projectTelemetry(snap, sal);
+        const steer = steerer.compileSteering(sal);
+
+        sensory.renderBrowser(canvas, snap, sal, tel);
+
+        valBraille.textContent = tel.brailleBar;
+        valBearing.textContent = `${tel.bearingLabel} (${tel.bearing})`;
+        valCob.textContent = (snap.coboundaryEnergy / Q16_ONE).toFixed(4);
+        valConflict.textContent = (snap.commutatorConflict / Q16_ONE).toFixed(4);
+        valJig.textContent = (sal.phxPacket.jIgQ16 / Q16_ONE).toFixed(3);
+
+valFuel.textContent = (snap.fuelQ16 / Q16_ONE).toFixed(3);
+valSensory.textContent = ${tel.safeAudioHz} Hz · ${tel.safeLuma} · ${tel.safeHaptic};
+valReceipt.textContent = receipt;
+if (snap.tick % 6 === 0 || Object.keys(stim).length > 0) {
+ariaStatus.textContent = tel.ariaLiveText;
+phxDrawer.textContent = JSON.stringify(sal.phxPacket, null, 2);
+steeringPreview.textContent = JSON.stringify({
+temperature: steer.temperature,
+alphaGains: steer.alphaGains,
+logitBias: steer.logitBias,
+bannedPhrases: steer.bannedPhrases
+}, null, 2);
+}
+}
+requestAnimationFrame(tickLoop);
+}
+document.getElementById("btnToggleRun").addEventListener("click", (e) => {
+running = !running;
+e.target.textContent = running ? "⏸ Pause 60Hz Tick" : "▶ Resume 60Hz Tick";
+e.target.classList.toggle("active", running);
+});
+document.getElementById("btnPulseSheaf").addEventListener("click", () => {
+pendingStimulus = {
+nodeIndex: sheafCycleNode,
+deltaXQ16: 32768,
+deltaYQ16: 16384,
+fuelRechargeQ16: 2048
+};
+sheafCycleNode = (sheafCycleNode + 1) & 3;
+});
+document.getElementById("btnOpA").addEventListener("click", () => {
+pendingStimulus = { driveOp: "A", deltaXQ16: 16384 };
+});
+document.getElementById("btnOpB").addEventListener("click", () => {
+pendingStimulus = { driveOp: "B", deltaYQ16: -16384 };
+});
+document.getElementById("btnAudio").addEventListener("click", (e) => {
+if (!sensory.audioEnabled) {
+sensory.enableWebAudio();
+e.target.textContent = "🔊 Audio Active (≤ 850 Hz)";
+e.target.classList.add("active");
+} else {
+sensory.disableWebAudio();
+e.target.textContent = "🔇 Enable Audio (≤ 850 Hz)";
+e.target.classList.remove("active");
+}
+});
+document.getElementById("btnMem8").addEventListener("click", async () => {
+if (!latestSalience) return;
+const rec = await router.commitMem8(latestSalience.phxPacket, "manual_workbench_checkpoint");
+chatLog.textContent = [MEM8 SEAL #${rec.index}] ${rec.entryHash}\n + chatLog.textContent;
+});
+document.getElementById("btnReset").addEventListener("click", () => {
+ledger1.reset();
+router.reset();
+sheafCycleNode = 0;
+});
+document.getElementById("btnSend").addEventListener("click", async () => {
+const inputEl = document.getElementById("userInput");
+const msg = inputEl.value.trim();
+if (!msg || !latestSalience) return;
+inputEl.value = "";
+// Bounded stimulus perturbation from user message length (no raw LLM write-back)
+pendingStimulus = {
+nodeIndex: msg.length & 3,
+deltaXQ16: Math.min(32768, msg.length * 512),
+driveOp: msg.includes("?") ? "B" : "A"
+};
+const endpointUrl = document.getElementById("llmEndpoint").value.trim();
+const model = document.getElementById("llmModel").value.trim();
+chatLog.textContent = > User: ${msg}\n[Dispatching steered request to ${endpointUrl}...]\n\n + chatLog.textContent;
+try {
+const res = await steerer.generateLocalCompletion({
+endpointUrl,
+model,
+userMessage: msg,
+salienceOut: latestSalience
+});
+chatLog.textContent = Kin (${model} @ T=${res.steeringApplied.temperature}):\n${res.replyText}\n\n + chatLog.textContent;
+} catch (err) {
+chatLog.textContent = [Loopback Info] ${err.message}\n(Tip: Start Ollama with OLLAMA_ORIGINS="*" or llama-server on 127.0.0.1)\n\n + chatLog.textContent;
+}
+});
+requestAnimationFrame(tickLoop);
+
+
+
