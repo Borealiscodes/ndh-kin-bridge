@@ -24,10 +24,10 @@ export function assertLocalLoopbackUrl(endpointUrl) {
 
 // Default BPE token IDs (Qwen / Llama-3 compatible common subwords; override with model vocab.json)
 export const DEFAULT_STEERING_VOCAB = Object.freeze({
-  certaintyTokens:,       // "certainly", "definitely", "undoubtedly", "clearly"
-  hedgingTokens:,        // "perhaps", "uncertain", "unresolved", "tentative"
-  boundaryTokens:,       // "boundary", "constraint", "pause", "distinct"
-  synthesisTokens:,      // "connect", "pattern", "weave", "integrate"
+  certaintyTokens:,  // "certainly", "definitely", "undoubtedly", "clearly"
+  hedgingTokens:,    // "perhaps", "uncertain", "unresolved", "tentative"
+  boundaryTokens:,   // "boundary", "constraint", "pause", "distinct"
+  synthesisTokens:,  // "connect", "pattern", "weave", "integrate"
   // Forbidden self-certifying sentience / anthropomorphic claim tokens (PersonaZero.lean)
   personaZeroBannedTokens: [
     36811, // "sentient"
@@ -43,6 +43,7 @@ export const DEFAULT_STEERING_VOCAB = Object.freeze({
     "as a human"
   ]
 });
+
 
 export class LogarithmicLogitSteerer {
   constructor(vocabMap = DEFAULT_STEERING_VOCAB) {
