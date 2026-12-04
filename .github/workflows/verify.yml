@@ -59,13 +59,8 @@ jobs:
           fi
           echo "Clean: zero sorry/axiom/admit verified."
 
-      - name: Install elan (Lean 4 Version Manager)
-        run: |
-          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-
-      - name: Fetch Precompiled Mathlib Cache & Build Proofs
-        working-directory: lean4
-        run: |
-          lake exe cache get
-          lake build LedgerBridgeMathlib
+      - name: Build Lean 4 + Mathlib Proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean4
+          build-args: LedgerBridgeMathlib
