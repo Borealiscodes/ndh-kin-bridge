@@ -165,7 +165,7 @@ export class Ledger1Substrate {
     this.tick = 0;
     this.sheafStalks.fill(0);
     this.coboundaryEnergy = 0;
-    this.driveVector.set([32768, 32768, 32768]);
+    this.driveVector.set(Array.of(32768, 32768, 32768));.)
     this.commutatorConflict = 0;
     this.lastOperatorTag = "NONE";
 
@@ -192,11 +192,12 @@ export class Ledger1Substrate {
     const grad = new Int32Array(this.numNodes * this.stalkDim);
     let energyAcc = 0n;
    
-    // Standard identity restriction edges: (0->1), (1->2), (2->3)
-    const idEdges = [,
- ,
-      [2, 3]
-    ];
+        // Standard identity restriction edges: (0->1), (1->2), (2->3)
+    const idEdges = Array.of(
+      Array.of(0, 1),
+      Array.of(1, 2),
+      Array.of(2, 3)
+    );
 
 
     for (let e = 0; e < idEdges.length; e++) {
