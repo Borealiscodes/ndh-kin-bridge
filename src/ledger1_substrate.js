@@ -165,7 +165,7 @@ export class Ledger1Substrate {
     this.tick = 0;
     this.sheafStalks.fill(0);
     this.coboundaryEnergy = 0;
-    this.driveVector.set(Array.of(32768, 32768, 32768));.)
+    this.driveVector.set(Array.of(32768, 32768, 32768));
     this.commutatorConflict = 0;
     this.lastOperatorTag = "NONE";
 
