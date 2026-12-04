@@ -1,0 +1,24 @@
+{
+  "name": "ndh-kin-bridge",
+  "version": "0.1.0-alpha",
+  "description": "Zero-float Q16.16 Dual-Ledger substrate and quantized phenomenological harness unifying ndh-game-dev-kit and kin.8b.is",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/replay_benchmarks.test.js",
+    "serve": "python3 -m http.server 8818 --bind 127.0.0.1"
+  },
+  "keywords": [
+    "q16-16",
+    "zero-float",
+    "cellular-sheaves",
+    "lie-commutators",
+    "deterministic-simulation",
+    "dual-ledger",
+    "logit-steering",
+    "sovereign-ai"
+  ]
+}
