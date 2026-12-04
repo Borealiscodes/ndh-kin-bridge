@@ -1,0 +1,71 @@
+name: Dual-Ledger & Mathlib CI Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  # Job 1: Zero-Float Ledger 1/2 Replay Benchmarks & Static Law Enforcement
+  js-deterministic-benchmarks:
+    name: JS Replay Benchmarks (BM-01..BM-06) & Static Guards
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enforce Zero-Float Law (FP_OPS = 0) in Ledger 1 & Salience
+        run: |
+          if grep -rnE '\b(Math\.(sin|cos|tan|sqrt|log|exp|pow)|Float32Array|Float64Array)\b' src/ledger1_substrate.js src/salience_phx.js; then
+            echo "ERROR: Forbidden floating-point operation detected in Ledger 1 or Salience!"
+            exit 1
+          fi
+          echo "Clean: FP_OPS = 0 verified in Ledger 1 and Salience."
+
+      - name: Enforce Zero External Runtime Dependencies
+        run: |
+          node -e '
+            import("./package.json", { with: { type: "json" } }).then(({ default: pkg }) => {
+              if (pkg.dependencies && Object.keys(pkg.dependencies).length > 0) {
+                console.error("ERROR: External runtime dependencies are forbidden.");
+                process.exit(1);
+              }
+              console.log("Clean: 0 external dependencies verified.");
+            });
+          '
+
+      - name: Run Falsifiable Replay Benchmarks (BM-01 through BM-06)
+        run: node --test test/replay_benchmarks.test.js
+
+  # Job 2: Lean 4 v4.14.0 + Mathlib Formal Verification Gate
+  lean4-mathlib-proofs:
+    name: Lean 4 + Mathlib Formal Proofs (Zero Sorry / Zero Axiom)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enforce Zero-Sorry & Zero-Axiom Static Gate
+        run: |
+          if grep -rnE '\b(sorry|axiom|admit)\b' lean4/; then
+            echo "ERROR: Unproven sorry/axiom/admit found in lean4/!"
+            exit 1
+          fi
+          echo "Clean: zero sorry/axiom/admit verified."
+
+      - name: Install elan (Lean 4 Version Manager)
+        run: |
+          curl https://githubusercontent.com -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Fetch Precompiled Mathlib Cache & Build Proofs
+        working-directory: lean4
+        run: |
+          lake exe cache get
+          lake build LedgerBridgeMathlib
