@@ -59,11 +59,22 @@ jobs:
           fi
           echo "Clean: zero sorry/axiom/admit verified."
 
+      - name: Bootstrap elan Toolchain
+        uses: leanprover/lean-action@v1
+        continue-on-error: true
+        with:
+          lake-package-directory: lean4
+
+      - name: Generate lake-manifest.json
+        working-directory: lean4
+        run: |
+          if [ ! -f lake-manifest.json ]; then
+            "$HOME/.elan/bin/lake" update
+          fi
+
       - name: Build Lean 4 + Mathlib Proofs
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean4
-          auto-config: false
-          lake-update: true
-          get-mathlib-cache: true
+          use-mathlib-cache: true
           build-args: LedgerBridgeMathlib
