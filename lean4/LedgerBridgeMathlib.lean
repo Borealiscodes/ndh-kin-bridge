@@ -114,7 +114,7 @@ theorem enneract_perm_invariant_weights
     simp only [Function.comp_apply]
     by_cases hk : k = i
     · subst hk
-      simp [Equiv.swap_apply_right, Pi.single_eq_same]
+      rw [Equiv.swap_apply_right, Pi.single_eq_same, Pi.single_eq_same]
     · have hk0 : Equiv.swap (0 : Fin 9) i k ≠ 0 := by
         intro h_eq
         have := Equiv.injective (Equiv.swap (0 : Fin 9) i) (h_eq.trans (Equiv.swap_apply_right 0 i).symm)
