@@ -9,6 +9,7 @@ import Mathlib.GroupTheory.Perm.Fin
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.FinCases
 
 namespace NdhKinBridge
 
@@ -30,9 +31,8 @@ theorem sat32_bounds (x : ℤ) : Q16_MIN ≤ sat32 x ∧ sat32 x ≤ Q16_MAX := 
     · exact min_le_left _ _
 
 theorem sat32_idempotent (x : ℤ) : sat32 (sat32 x) = sat32 x := by
-  have ⟨hmin, hmax⟩ := sat32_bounds x
-  unfold sat32
-  rw [min_eq_right hmax, max_eq_right hmin]
+  unfold sat32 Q16_MIN Q16_MAX
+  omega
 
 /-! ## 2. Exact Matrix Lie Commutator Algebra on Fin 3 × Fin 3 over ℤ -/
 
@@ -114,7 +114,7 @@ theorem enneract_perm_invariant_weights
     simp only [Function.comp_apply]
     by_cases hk : k = i
     · subst hk
-      simp [Equiv.swap_apply_right]
+      simp [Equiv.swap_apply_right, Pi.single_eq_same]
     · have hk0 : Equiv.swap (0 : Fin 9) i k ≠ 0 := by
         intro h_eq
         have := Equiv.injective (Equiv.swap (0 : Fin 9) i) (h_eq.trans (Equiv.swap_apply_right 0 i).symm)
