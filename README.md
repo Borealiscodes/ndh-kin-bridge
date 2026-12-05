@@ -5,7 +5,7 @@
 > * **Lean 4 v4.14.0 + Mathlib Formal Proofs (`1m 30s`):** **9 / 9 Theorems Verified** (`[1084/1084]`, zero `sorry`, zero custom `axiom`, checked by `leanchecker`, `nanoda`, & `axiom-audit`)
 > * **Release Status:** Active Research Bridge & Verification Harness • Zero-Dependency ESM JS / HTML + `Lean 4` + `#![no_std]` Rust Target
 
-Consolidates the zero-float `Q16.16` fixed-point mathematical kernels of **[`Borealiscodes/ndh-game-dev-kit`](https://github.com)** (`v2.1.0-exp`) with the sovereign local runtime, `PHX 0x62` structured monologue, `M4ND4L0R4` 64-petal salience masks, and quantized logarithmic steering of **[`8b-is/kin.8b.is`](https://github.com)** (`v0.9.0`).
+Consolidates the zero-float `Q16.16` fixed-point mathematical kernels of **[`Borealiscodes/ndh-game-dev-kit`](https://github.com/Borealiscodes/ndh-game-dev-kit)** (`v2.1.0-exp`) with the sovereign local runtime, `PHX 0x62` structured monologue, `M4ND4L0R4` 64-petal salience masks, and quantized logarithmic steering of **[`8b-is/kin.8b.is`](https://github.com/8b-is/kin.8b.is)** (`v0.9.0`).
 
 ---
 
@@ -50,10 +50,6 @@ Modern AI discourse frequently treats persistent state, internal tension metrics
    Watching `assertLocalLoopbackUrl` immediately reject `127.0.0.0` provided empirical proof that the `0 B` external egress invariant is actively enforced rather than merely documented.
 3. **LLM-Assisted Engineering Discipline:**
    LLMs excel at generating plausible scaffolding and equations—and equally introduce subtle boundary bugs (asymmetric test horizons, comment-matching CI regexes, or tactic-ordering mismatches in Lean 4). Pairing LLM synthesis with a **zero-`sorry` Lean 4 + Mathlib kernel** and **deterministic `node --test` replay suite** converts hidden assumptions into immediate, actionable compiler and assertion diagnostics.
-
-**Status:** 🚧 Active Experimental Bridge & Verification Harness • `FP_OPS = 0` • `0 B` Cloud Egress • Zero-Dependency ESM JS / HTML + `#![no_std]` Rust Target
-
-Consolidates the zero-float `Q16.16` fixed-point mathematical kernels of **[`Borealiscodes/ndh-game-dev-kit`](https://github.com)** (`v2.1.0-exp`) with the sovereign local runtime, `PHX 0x62` structured monologue, `M4ND4L0R4` 64-petal salience masks, and quantized logarithmic steering of **[`8b-is/kin.8b.is`](https://github.com)** (`v0.9.0`).
 
 ---
 
