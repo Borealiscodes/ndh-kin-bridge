@@ -26,27 +26,27 @@ import {
 } from "../src/logit_steerer.js";
 
 test("BM-01: Path-Dependent Hysteresis via Cellular Sheaf Holonomy", async () => {
-  // Trajectory A: Direct perturbation at node 0 followed by node 3
-  const directEngine = new Ledger1Substrate();
-  directEngine.step({ nodeIndex: 0, deltaXQ16: 32768, deltaYQ16: 16384 });
-  directEngine.step({ nodeIndex: 3, deltaXQ16: 32768, deltaYQ16: 16384 });
-  const directSnap = directEngine.snapshot();
-  const directReceipt = await directEngine.computeReceipt();
+  // Trajectory A: Equal impulses across identity-transport edge (v0 -> v1), T = 4 ticks
+  const idEngine = new Ledger1Substrate();
+  idEngine.step({ nodeIndex: 0, deltaXQ16: 32768, deltaYQ16: 16384 });
+  idEngine.step({ nodeIndex: 1, deltaXQ16: 32768, deltaYQ16: 16384 });
+  idEngine.step();
+  const idSnap = idEngine.step();
+  const idReceipt = await idEngine.computeReceipt();
 
-  // Trajectory B: Closed-loop cycle traversal (0 -> 1 -> 2 -> 3) accumulating holonomy twist
-  const cycleEngine = new Ledger1Substrate();
-  cycleEngine.step({ nodeIndex: 0, deltaXQ16: 32768, deltaYQ16: 16384 });
-  cycleEngine.step({ nodeIndex: 1, deltaXQ16: 32768, deltaYQ16: 16384 });
-  cycleEngine.step({ nodeIndex: 2, deltaXQ16: 32768, deltaYQ16: 16384 });
-  cycleEngine.step({ nodeIndex: 3, deltaXQ16: 32768, deltaYQ16: 16384 });
-  const cycleSnap = cycleEngine.snapshot();
-  const cycleReceipt = await cycleEngine.computeReceipt();
+  // Trajectory B: Equal impulses across 30-degree holonomy twist edge (v3 -> v0), T = 4 ticks
+  const holEngine = new Ledger1Substrate();
+  holEngine.step({ nodeIndex: 3, deltaXQ16: 32768, deltaYQ16: 16384 });
+  holEngine.step({ nodeIndex: 0, deltaXQ16: 32768, deltaYQ16: 16384 });
+  holEngine.step();
+  const holSnap = holEngine.step();
+  const holReceipt = await holEngine.computeReceipt();
 
   assert.ok(
-    cycleSnap.coboundaryEnergy > directSnap.coboundaryEnergy,
-    `Expected cycle coboundary energy (${cycleSnap.coboundaryEnergy}) > direct (${directSnap.coboundaryEnergy})`
+    holSnap.coboundaryEnergy > idSnap.coboundaryEnergy,
+    `Expected holonomy-twist coboundary energy (${holSnap.coboundaryEnergy}) > identity-edge (${idSnap.coboundaryEnergy})`
   );
-  assert.notEqual(cycleReceipt, directReceipt, "Terminal SHA-256 receipts must diverge across paths");
+  assert.notEqual(holReceipt, idReceipt, "Terminal SHA-256 receipts must diverge across transport paths");
 });
 
 test("BM-02: Order-Sensitive Drive Conflict via CSR Lie Commutators ([A, B] != 0)", async () => {
@@ -193,7 +193,7 @@ test("BM-06: Sovereignty (0 B External Egress) & Bit-Exact MEM8 Replay Determini
     () => assertLocalLoopbackUrl("https://openai.com"),
     /Sovereignty violation/
   );
-  assert.doesNotThrow(() => assertLocalLoopbackUrl("http://127.0.0"));
+    assert.doesNotThrow(() => assertLocalLoopbackUrl("http://127.0.0"));
 
   // 2. Run identical 250-tick multi-stimulus session twice and verify 0-ULP SHA-256 & MEM8 parity
   async function runSession() {
